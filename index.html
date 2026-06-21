@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#00C6A7">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="BeEarn">
+  <meta name="description" content="Theo dõi điểm thưởng Be — dành cho tài xế tại TP.HCM">
+
+  <title>Be-Earn Tracker</title>
+
+  <!-- PWA Manifest -->
+  <link rel="manifest" href="manifest.json">
+
+  <!-- iOS icons -->
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ════════════════════════════════════════
+       TAB 1 — THEO DÕI
+       ════════════════════════════════════════ -->
+  <div id="tab-tracker" class="tab-content active">
+
+    <!-- Header -->
+    <div class="tracker-header">
+      <div>
+        <div class="tracker-title">Be-Earn Tracker</div>
+        <div class="tracker-subtitle" id="dayGroupLabel">Đang tải…</div>
+      </div>
+      <button class="btn-reset" id="resetBtn">🔄 Reset</button>
+    </div>
+
+    <!-- Stats cards -->
+    <div class="stats-row">
+      <div class="stat-card" id="pointsCard">
+        <div class="stat-label">Tổng Điểm</div>
+        <div class="stat-number num-animate" id="totalPoints">0</div>
+        <div class="stat-unit">điểm</div>
+      </div>
+      <div class="stat-card" id="tripsCard">
+        <div class="stat-label">Số Cuốc</div>
+        <div class="stat-number trips num-animate" id="totalTrips">0</div>
+        <div class="stat-unit">cuốc</div>
+        <button class="btn-undo" id="undoBtn">↩️ Hoàn tác</button>
+      </div>
+    </div>
+
+    <!-- Progress bar -->
+    <div class="progress-wrap">
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill" style="width:0%"></div>
+        <div class="milestone-tick" style="left:51.79%"></div><!-- 58/112 -->
+        <div class="milestone-tick" style="left:76.79%"></div><!-- 86/112 -->
+        <div class="milestone-tick" style="left:100%"></div>  <!-- 112/112 -->
+      </div>
+      <div class="milestone-labels">
+        <div class="milestone-label" style="left:51.79%" data-pts="58">
+          58<br><small>Mốc 1</small>
+        </div>
+        <div class="milestone-label" style="left:76.79%" data-pts="86">
+          86<br><small>Mốc 2</small>
+        </div>
+        <div class="milestone-label" style="left:100%" data-pts="112">
+          112<br><small>Mốc 3</small>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hint -->
+    <div class="milestone-hint" id="milestoneHint">
+      <span class="hint-icon">⬆️</span> Đang tải…
+    </div>
+
+    <!-- Milestone reward rows -->
+    <div class="milestone-rows">
+      <div class="milestone-row" data-pts="58" data-id="1">
+        <div class="milestone-check">○</div>
+        <div class="milestone-info">
+          <div class="milestone-name">Mốc 1: 58 điểm</div>
+          <div class="milestone-day">Ngày thường</div>
+        </div>
+        <div class="milestone-bonus">40.000 đ</div>
+      </div>
+      <div class="milestone-row" data-pts="86" data-id="2">
+        <div class="milestone-check">○</div>
+        <div class="milestone-info">
+          <div class="milestone-name">Mốc 2: 86 điểm</div>
+          <div class="milestone-day">Ngày thường</div>
+        </div>
+        <div class="milestone-bonus">120.000 đ</div>
+      </div>
+      <div class="milestone-row" data-pts="112" data-id="3">
+        <div class="milestone-check">○</div>
+        <div class="milestone-info">
+          <div class="milestone-name">Mốc 3: 112 điểm</div>
+          <div class="milestone-day">Ngày thường</div>
+        </div>
+        <div class="milestone-bonus">250.000 đ</div>
+      </div>
+    </div>
+
+    <!-- Service buttons -->
+    <div class="section-title-row">
+      <div class="section-title">Dịch Vụ</div>
+      <div class="section-hint">Bấm ＋ để ghi cuốc</div>
+    </div>
+    <div class="service-list" id="serviceList"></div>
+
+  </div><!-- /tab-tracker -->
+
+
+  <!-- ════════════════════════════════════════
+       TAB 2 — CHÍNH SÁCH
+       ════════════════════════════════════════ -->
+  <div id="tab-policy" class="tab-content">
+
+    <div class="nav-header">
+      <div class="nav-title">Chính Sách Be</div>
+      <button class="btn-add-img" id="addImgBtn" title="Thêm ảnh">＋</button>
+    </div>
+
+    <!-- Empty state -->
+    <div class="empty-state" id="policyEmpty" style="display:flex">
+      <div class="empty-icon">📋</div>
+      <div class="empty-title">Chưa có bảng chính sách</div>
+      <div class="empty-sub">Chụp hoặc chọn ảnh bảng thưởng Be<br>để lưu lại ở đây</div>
+      <button class="btn-primary" id="addImgBtnEmpty">📷 Thêm Ảnh Bảng Thưởng</button>
+    </div>
+
+    <!-- Image grid -->
+    <div class="policy-grid" id="policyGrid" style="display:none"></div>
+
+    <!-- Hidden file input -->
+    <input type="file" id="imgFileInput" accept="image/*" capture="environment">
+
+  </div><!-- /tab-policy -->
+
+
+  <!-- ════════════════════════════════════════
+       TAB 3 — THƯỞNG THÊM
+       ════════════════════════════════════════ -->
+  <div id="tab-bonus" class="tab-content">
+
+    <div class="nav-header">
+      <div class="nav-title">Thưởng Thêm</div>
+      <button class="btn-add-img" id="addBonusBtn" style="color:#FFD60A;background:rgba(255,214,10,0.12)" title="Thêm mốc">＋</button>
+    </div>
+
+    <!-- Summary card -->
+    <div class="bonus-summary" id="bonusSummary">
+      <div class="bonus-summary-label">Thưởng Thêm Đã Đạt</div>
+      <div class="bonus-summary-amount">0 đ</div>
+      <div class="bonus-summary-sub">0 / 0 mốc đạt được</div>
+    </div>
+
+    <!-- Empty state -->
+    <div class="empty-state" id="bonusEmpty" style="display:flex;margin-top:16px">
+      <div class="empty-icon">🎁</div>
+      <div class="empty-title">Chưa có mốc thưởng thêm</div>
+      <div class="empty-sub">Tự tạo mốc theo ý bạn<br>Ví dụ: 30 cuốc → 50.000 đ</div>
+      <button class="btn-primary yellow" id="addBonusBtnEmpty">＋ Thêm Mốc Thưởng</button>
+    </div>
+
+    <!-- Bonus list -->
+    <div class="bonus-list" id="bonusList" style="display:none"></div>
+
+  </div><!-- /tab-bonus -->
+
+
+  <!-- ════════════════════════════════════════
+       BOTTOM TAB BAR
+       ════════════════════════════════════════ -->
+  <nav class="tab-bar">
+    <button class="tab-btn active" data-tab="tracker">
+      <span class="tab-icon">📊</span>
+      Theo Dõi
+    </button>
+    <button class="tab-btn" data-tab="policy">
+      <span class="tab-icon">📋</span>
+      Chính Sách
+    </button>
+    <button class="tab-btn" data-tab="bonus">
+      <span class="tab-icon">🎁</span>
+      Thưởng Thêm
+    </button>
+  </nav>
+
+</div><!-- /app -->
+
+
+<!-- ════════════════════════════════════════
+     LIGHTBOX (full-screen image viewer)
+     ════════════════════════════════════════ -->
+<div id="lightbox">
+  <div class="lightbox-header">
+    <button class="btn-icon close" id="lightboxClose">✕</button>
+    <div class="lightbox-title">Ảnh</div>
+    <button class="btn-icon delete" id="lightboxDelete">🗑️</button>
+  </div>
+  <div class="lightbox-body">
+    <img id="lightboxImg" src="" alt="Policy image">
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════
+     MODAL — Reset confirm
+     ════════════════════════════════════════ -->
+<div class="modal-overlay" id="resetModal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">🔄 Reset hôm nay?</div>
+    <div class="confirm-dialog">
+      <p>Điểm và số cuốc sẽ về 0.<br>Hành động này không thể hoàn tác.</p>
+      <div class="confirm-buttons">
+        <button class="btn-cancel" id="cancelReset">Huỷ</button>
+        <button class="btn-confirm-danger" id="confirmReset">Xác nhận</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════
+     MODAL — Add custom bonus
+     ════════════════════════════════════════ -->
+<div class="modal-overlay" id="addBonusModal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">🎁 Thêm Mốc Thưởng</div>
+
+    <div class="field-group">
+      <div class="field-label"><span>🛵</span> Số cuốc cần đạt</div>
+      <input class="field-input" id="bonusTripInput" type="number" inputmode="numeric" placeholder="Ví dụ: 30" min="1">
+    </div>
+
+    <div class="field-group">
+      <div class="field-label"><span>💵</span> Tiền thưởng (đồng)</div>
+      <input class="field-input" id="bonusAmountInput" type="number" inputmode="numeric" placeholder="Ví dụ: 50000" min="1">
+    </div>
+
+    <div class="field-group">
+      <div class="field-label"><span>🏷️</span> Tên nhãn (tuỳ chọn)</div>
+      <input class="field-input" id="bonusLabelInput" type="text" placeholder="Ví dụ: Mốc buổi sáng">
+    </div>
+
+    <!-- Live preview -->
+    <div class="preview-card" id="bonusPreview">
+      <span>👁️</span>
+      <div class="preview-text"></div>
+    </div>
+
+    <button class="btn-save" id="saveBonusBtn" disabled>Lưu Mốc Thưởng</button>
+    <br><br>
+    <button class="btn-cancel" id="cancelBonusBtn" style="width:100%;border-radius:14px;padding:13px">Huỷ</button>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════
+     CONTEXT MENU (long-press delete)
+     ════════════════════════════════════════ -->
+<div class="ctx-menu" id="ctxMenu">
+  <div class="ctx-item" id="ctxDelete">🗑️ Xóa</div>
+</div>
+
+
+<!-- Scripts -->
+<script src="js/data.js"></script>
+<script src="js/calculator.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/policyDb.js"></script>
+<script>
+  // Inject day group name into subtitle
+  document.addEventListener('DOMContentLoaded', () => {
+    const el = document.getElementById('dayGroupLabel');
+    if (el) el.textContent = getDayGroupName();
+  });
+</script>
+<script src="js/app.js"></script>
+
+</body>
+</html>
